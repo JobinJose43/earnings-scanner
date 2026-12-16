@@ -321,7 +321,9 @@ def fetch_analyst_activity(symbol: str) -> dict:
         return cached
 
     t = _ticker(symbol)
-    result = {"upgrades": 0, "downgrades": 0, "net": 0}
+    # None means Yahoo returned no analyst data at all, which is different
+    # from data showing no upgrades or downgrades in the window.
+    result = {"upgrades": None, "downgrades": None, "net": None}
 
     try:
         ud = t.upgrades_downgrades
