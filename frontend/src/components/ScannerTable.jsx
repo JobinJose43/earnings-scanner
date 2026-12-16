@@ -257,7 +257,7 @@ export function ScannerTable({ stocks, loading, error, watchlist = [], onRowClic
                   </td>
 
                   {/* rev growth */}
-                  <td className={`px-3 py-3 font-mono text-sm ${(s.revenue_growth_yoy ?? 0) >= 0 ? "text-emerald-400" : "text-red-400"}`}>
+                  <td className={`px-3 py-3 font-mono text-sm ${s.revenue_growth_yoy == null ? "text-zinc-500" : s.revenue_growth_yoy >= 0 ? "text-emerald-400" : "text-red-400"}`}>
                     {s.revenue_growth_yoy != null ? `${f(s.revenue_growth_yoy)}%` : "—"}
                   </td>
 
