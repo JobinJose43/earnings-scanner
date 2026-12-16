@@ -328,8 +328,7 @@ export function StockDetailPanel({ ticker, onClose, watchlist, onWatchlistToggle
             </div>
           )}
         </div>}
-
-        div>
+      </div>
     </div>
   );
 }
