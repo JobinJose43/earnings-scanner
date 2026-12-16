@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import {
-  X, Star, TrendingUp, TrendingDown, Copy, Check,
+  X, Star, TrendingUp, TrendingDown,
   ExternalLink, RefreshCw,
 } from "lucide-react";
 import { api } from "../api";
@@ -29,62 +29,12 @@ function timeAgo(isoStr) {
   } catch { return ""; }
 }
 
-// ── copy-for-claude formatter ─────────────────────────────────────────────────
-function buildClipboardText(ticker, detail, news) {
-  const cv  = detail.conviction || {};
-  const info = detail;
-
-  const lines = [
-    `STOCK: ${ticker} — ${info.name}`,
-    `CONVICTION SCORE: ${cv.conviction_score}/100  (${convictionLabel(cv.conviction_score)})`,
-    "",
-    `EARNINGS: ${cv.earnings_date ?? "Unknown"} (${cv.days_until_earnings ?? "?"} days away)`,
-    `EXPECTED MOVE: ±${info.expected_move_pct ?? "?"}%`,
-    "",
-    "FUNDAMENTALS:",
-    `- Revenue growth YoY: ${f(cv.revenue_growth_yoy, 1)}%`,
-    `- P/E ratio: ${f(info.pe_ratio, 1)}`,
-    `- Market cap: ${fCap(info.market_cap)}`,
-    `- Analyst targets: Low $${f(info.analyst_low)} / Avg $${f(info.analyst_avg)} / High $${f(info.analyst_high)}`,
-    `- Current price: $${f(info.price)}`,
-    `- 52-week range: $${f(info.week52_low)} – $${f(info.week52_high)}`,
-    "",
-    `BEAT HISTORY (last ${(detail.earnings_history || []).length} quarters):`,
-  ];
-
-  const quarters = detail.earnings_history || [];
-  quarters.forEach((q, i) => {
-    const label   = `Q${i + 1}`;
-    const beatStr = q.beat != null ? (q.beat ? `Beat by +${f(q.beat_pct, 1)}%` : `Missed by ${f(q.beat_pct, 1)}%`) : "N/A";
-    lines.push(`${label}: Est $${f(q.eps_estimate)} / Actual $${f(q.eps_actual)} / ${beatStr}`);
-  });
-  if (quarters.length === 0) lines.push("No data available");
-
-  lines.push("", "CONVICTION BREAKDOWN:");
-  lines.push(`- Beat streak: ${cv.beat_streak} consecutive quarters (+${cv.pts_streak}pts)`);
-  lines.push(`- Avg EPS beat: ${f(cv.avg_beat_pct, 1)}% (+${cv.pts_beat}pts)`);
-  lines.push(`- Revenue growth: ${f(cv.revenue_growth_yoy, 1)}% (+${cv.pts_revenue}pts)`);
-  lines.push(`- Analyst revisions: ${cv.analyst_upgrades} upgrades, ${cv.analyst_downgrades} downgrades (+${cv.pts_revision}pts)`);
-  lines.push(`- Earnings proximity: ${cv.days_until_earnings ?? "?"} days away (+${cv.pts_proximity}pts)`);
-
-  if (news?.length) {
-    lines.push("", "RECENT NEWS:");
-    news.slice(0, 6).forEach((item) => {
-      const ago = timeAgo(item.published) || item.time_ago || "";
-      lines.push(`- ${item.title} (${item.source}${ago ? ", " + ago : ""})`);
-    });
-  }
-
-  return lines.join("\n");
-}
-
 // ── component ─────────────────────────────────────────────────────────────────
 export function StockDetailPanel({ ticker, onClose, watchlist, onWatchlistToggle }) {
   const [detail,   setDetail]   = useState(null);
   const [news,     setNews]     = useState([]);
   const [correlated, setCorrelated] = useState(null);
   const [loading,  setLoading]  = useState(true);
-  const [copied,   setCopied]   = useState(false);
   const [activeTab, setActiveTab] = useState("eps");
 
   // live price poll every 30s
@@ -106,14 +56,7 @@ export function StockDetailPanel({ ticker, onClose, watchlist, onWatchlistToggle
       .finally(() => setLoading(false));
   }, [ticker]);
 
-  async function handleCopy() {
-    if (!detail) return;
-    const text = buildClipboardText(ticker, detail, news);
-    await navigator.clipboard.writeText(text);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2500);
-  }
-
+  
   if (!ticker) return null;
 
   const price      = live?.price      ?? detail?.price      ?? 0;
@@ -386,25 +329,7 @@ export function StockDetailPanel({ ticker, onClose, watchlist, onWatchlistToggle
           )}
         </div>}
 
-        {/* copy for claude */}
-        <div className="px-5 py-4">
-          <button
-            onClick={handleCopy}
-            disabled={loading || !detail}
-            className={`w-full flex items-center justify-center gap-2 px-4 py-3 rounded-xl text-sm font-semibold transition-all ${
-              copied
-                ? "bg-emerald-600/20 text-emerald-400 border border-emerald-500/40"
-                : "bg-gray-800 hover:bg-gray-700 text-gray-300 hover:text-white border border-gray-700 hover:border-gray-600"
-            } disabled:opacity-40 disabled:cursor-not-allowed`}
-          >
-            {copied ? <Check size={15} /> : <Copy size={15} />}
-            {copied ? "Copied! Paste into Claude →" : "Copy for Claude"}
-          </button>
-          <div className="text-[10px] text-gray-700 text-center mt-2">
-            Copies fundamentals, beat history &amp; news formatted for Claude chat
-          </div>
-        </div>
-      </div>
+        div>
     </div>
   );
 }
