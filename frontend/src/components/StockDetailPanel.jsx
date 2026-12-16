@@ -272,7 +272,7 @@ export function StockDetailPanel({ ticker, onClose, watchlist, onWatchlistToggle
                 ["Beat Streak",        cv.pts_streak,   40, `${cv.beat_streak} consecutive quarters`],
                 ["Avg EPS Beat",       cv.pts_beat,     25, `${f(cv.avg_beat_pct, 1)}% avg beat`],
                 ["Revenue Growth",     cv.pts_revenue,  20, cv.revenue_growth_yoy == null ? "No year-ago data" : `${f(cv.revenue_growth_yoy, 1)}% YoY`],
-                ["Analyst Momentum",   cv.pts_revision, 15, `${cv.analyst_upgrades}↑ ${cv.analyst_downgrades}↓ (net ${cv.analyst_net})`],
+                ["Analyst Momentum",   cv.pts_revision, 15, cv.analyst_net == null ? "No analyst data" : `${cv.analyst_upgrades}↑ ${cv.analyst_downgrades}↓ (net ${cv.analyst_net})`],
                 ["Earnings Proximity", cv.pts_proximity,10, cv.days_until_earnings != null ? `${cv.days_until_earnings}d away` : "N/A"],
               ].map(([label, pts, max, detail2]) => (
                 <div key={label}>
