@@ -21,7 +21,8 @@ def _beat_streak(quarters: list[dict]) -> int:
 
 
 def _avg_beat_pct(quarters: list[dict]) -> float:
-    vals = [q["beat_pct"] for q in quarters if q.get("beat") is True and q.get("beat_pct") is not None]
+    # Cap each quarter at +50% so one outlier beat cannot dominate the average.
+    vals = [min(q["beat_pct"], 50.0) for q in quarters if q.get("beat") is True and q.get("beat_pct") is not None]
     return round(sum(vals) / len(vals), 2) if vals else 0.0
 
 
@@ -46,13 +47,13 @@ def calculate_conviction(symbol: str) -> dict:
     streak   = _beat_streak(quarters)
     avg_beat = _avg_beat_pct(quarters)
     rev_yoy  = _revenue_growth_yoy(revenues)
-    net_rev  = analyst.get("net", 0)
+    net_rev  = analyst.get("net")
 
     # component points
     streak_pts   = min(streak * 5, 40)
     beat_pts     = round(min((avg_beat / 20) * 25, 25), 1) if avg_beat > 0 else 0.0
     rev_pts      = round(min((rev_yoy / 50) * 20, 20), 1)  if rev_yoy and rev_yoy > 0 else 0.0
-    revision_pts = min(max(net_rev, 0) * 2, 15)
+    revision_pts = min(max(net_rev, 0) * 2, 15) if net_rev is not None else 0
 
     days_until   = upcoming.get("days_until") if upcoming else None
     proximity_pts = 0
@@ -69,8 +70,8 @@ def calculate_conviction(symbol: str) -> dict:
         "beat_streak":         streak,
         "avg_beat_pct":        avg_beat,
         "revenue_growth_yoy":  rev_yoy,
-        "analyst_upgrades":    analyst.get("upgrades", 0),
-        "analyst_downgrades":  analyst.get("downgrades", 0),
+        "analyst_upgrades":    analyst.get("upgrades"),
+        "analyst_downgrades":  analyst.get("downgrades"),
         "analyst_net":         net_rev,
         "days_until_earnings": days_until,
         "earnings_date":       upcoming.get("date") if upcoming else None,
